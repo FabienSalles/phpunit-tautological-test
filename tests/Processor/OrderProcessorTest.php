@@ -78,9 +78,8 @@ final class OrderProcessorTest extends TestCase
     }
 
     #[Test]
-    public function processPersistsTheOrder(): void
+    public function processSavesTheConfirmedOrder(): void
     {
-        $order = new Order(42, 'alice', 250.0, 'PENDING');
         $repository = $this->prophesize(OrderRepository::class);
         $processor = new OrderProcessor(
             $repository->reveal(),
@@ -88,8 +87,8 @@ final class OrderProcessorTest extends TestCase
             new NullLogger(),
         );
 
-        $processor->process($order);
+        $processor->process(new Order(42, 'alice', 250.0, 'PENDING'));
 
-        $repository->save($order)->shouldHaveBeenCalled();
+        $repository->save(new Order(42, 'alice', 250.0, 'CONFIRMED'))->shouldHaveBeenCalled();
     }
 }
